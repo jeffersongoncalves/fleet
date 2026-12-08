@@ -41,7 +41,7 @@ For organizations with OAuth App access restrictions, an owner has to approve Fl
 
 ## Build from source
 
-Requirements: Go 1.26+, Node 22+ with pnpm, and the Wails CLI:
+Requirements: Go 1.26+, Node 26+ with pnpm, and the Wails CLI:
 
 ```bash
 go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
