@@ -13,7 +13,7 @@ import (
 // githubClientID is the client ID of Fleet's GitHub OAuth App (device flow enabled).
 // It is public by design: the device flow uses no client secret. FLEET_GITHUB_CLIENT_ID
 // overrides it, for forks that register their own app.
-var githubClientID = ""
+var githubClientID = "Ov23li8F8YbHufnENoAH"
 
 func clientID() string {
 	if id := os.Getenv("FLEET_GITHUB_CLIENT_ID"); id != "" {
