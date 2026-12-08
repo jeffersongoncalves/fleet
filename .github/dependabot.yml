@@ -37,3 +37,7 @@ updates:
       npm-deps:
         patterns:
           - '*'
+    ignore:
+      # svelte-check supports typescript ^5 || ^6 only
+      - dependency-name: typescript
+        versions: ['>=7']
