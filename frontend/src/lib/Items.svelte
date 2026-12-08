@@ -23,7 +23,7 @@
   const rows = $derived(
     (data[kind] ?? [])
       .filter((i) => !size || i.update === size)
-      .filter((i) => matches(query, i.repo, i.title, i.author, ...i.labels)),
+      .filter((i) => matches(query, i.repo, i.title, i.author, ...(i.labels ?? []))),
   );
   const chosen = $derived(rows.filter((i) => selected[key(i)]));
 
@@ -113,7 +113,7 @@
           <a href={i.url}>#{i.number} {i.title}</a>
           {#if i.draft}<span class="muted">· draft</span>{/if}
           {#if kind !== "deps" && i.author}<span class="muted">· {i.author}</span>{/if}
-          {#each i.labels as l}<span class="label">{l}</span>{/each}
+          {#each i.labels ?? [] as l}<span class="label">{l}</span>{/each}
           {#if result[key(i)]}<div class:error={!["…", "merged", "commented", "closed"].includes(result[key(i)])} class="muted">{result[key(i)]}</div>{/if}
           {#if commenting === key(i)}
             <form class="bar" onsubmit={(e) => { e.preventDefault(); comment(i); }}>

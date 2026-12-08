@@ -7,7 +7,7 @@ export { Fleet };
 
 type Kind = "repos" | "deps" | "prs" | "issues";
 
-const loaders: Record<Kind, () => Promise<any[]>> = {
+const loaders: Record<Kind, () => Promise<any[] | null>> = {
   repos: Fleet.Repos,
   deps: Fleet.DependabotPRs,
   prs: Fleet.PullRequests,
@@ -29,7 +29,7 @@ export async function load(kind: Kind, force = false) {
   data.loading[kind] = true;
   data.error[kind] = "";
   try {
-    data[kind] = (await loaders[kind]()) as any;
+    data[kind] = ((await loaders[kind]()) ?? []) as any; // Go nil slices arrive as null
   } catch (e) {
     data.error[kind] = message(e);
   } finally {
