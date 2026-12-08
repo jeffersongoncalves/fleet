@@ -33,6 +33,11 @@ Unicode true
 ####
 ## Include the wails tools
 ####
+## Fleet: per-user install (no UAC, so the self-updater can replace fleet.exe), ASCII uninstall key
+## (winget's ProductCode; internal/update/installed_windows.go keeps its DisplayVersion current).
+!define WAILS_INSTALL_SCOPE "user"
+!define UNINST_KEY_NAME "JeffersonGoncalves.Fleet"
+
 !include "wails_tools.nsh"
 
 # The version information for this two must consist of 4 parts
@@ -72,7 +77,7 @@ ManifestDPIAware true
 #!finalize 'signtool --file "%1"'
 
 Name "${INFO_PRODUCTNAME}"
-OutFile "..\..\..\bin\${INFO_PROJECTNAME}-${ARCH}-installer.exe" # Name of the installer's file.
+OutFile "..\..\..\bin\${INFO_PROJECTNAME}_setup.exe" # Name of the installer's file.
 !if "${WAILS_INSTALL_SCOPE}" == "user"
     InstallDir "$LOCALAPPDATA\Programs\${INFO_PRODUCTNAME}"
 !else

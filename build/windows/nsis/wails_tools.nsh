@@ -8,16 +8,16 @@
     !define INFO_PROJECTNAME "fleet"
 !endif
 !ifndef INFO_COMPANYNAME
-    !define INFO_COMPANYNAME "Jefferson Goncalves"
+    !define INFO_COMPANYNAME "Jefferson Gonçalves"
 !endif
 !ifndef INFO_PRODUCTNAME
     !define INFO_PRODUCTNAME "Fleet"
 !endif
 !ifndef INFO_PRODUCTVERSION
-    !define INFO_PRODUCTVERSION "0.1.0"
+    !define INFO_PRODUCTVERSION "0.0.1"
 !endif
 !ifndef INFO_COPYRIGHT
-    !define INFO_COPYRIGHT "© 2026, My Company"
+    !define INFO_COPYRIGHT "(c) 2026, Jefferson Gonçalves"
 !endif
 !ifndef PRODUCT_EXECUTABLE
     !define PRODUCT_EXECUTABLE "${INFO_PROJECTNAME}.exe"

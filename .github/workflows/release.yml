@@ -47,12 +47,26 @@ jobs:
         run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
 
       # The app reads its version from version.txt (embedded); the self-updater compares it with the latest release.
+      # build/config.yml feeds the exe resources, Info.plist and the installer's version.
       - name: Set version
-        run: printf '%s\n' "$GITHUB_REF_NAME" > version.txt
+        run: |
+          printf '%s\n' "$GITHUB_REF_NAME" > version.txt
+          sed -i.bak "s/^  version: .*/  version: \"$GITHUB_REF_NAME\"/" build/config.yml && rm build/config.yml.bak
+          wails3 task common:update:build-assets
 
       - name: Build (Windows)
         if: runner.os == 'Windows'
         run: wails3 build && 7z a "${{ matrix.asset }}" ./bin/fleet.exe
+
+      # Per-user NSIS installer (fleet_setup.exe): Start menu entry, uninstaller, winget.
+      - name: Installer (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          command -v makensis || choco install nsis -y --no-progress
+          export PATH="$PATH:/c/Program Files (x86)/NSIS"
+          wails3 generate webview2bootstrapper -dir build/windows/nsis
+          (cd build/windows/nsis && makensis -DARG_WAILS_AMD64_BINARY='..\..\..\bin\fleet.exe' project.nsi)
+          mv bin/fleet_setup.exe .
 
       - name: Build (Linux)
         if: runner.os == 'Linux'
@@ -65,7 +79,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.asset }}
-          path: ${{ matrix.asset }}
+          path: fleet_*
           if-no-files-found: error
 
   release:

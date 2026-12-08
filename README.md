@@ -28,7 +28,8 @@ Download the archive for your system from [Releases](https://github.com/jefferso
 
 | System | File | |
 |--------|------|--|
-| Windows | `fleet_windows_amd64.zip` | unzip `fleet.exe` anywhere and run it |
+| Windows | `fleet_setup.exe` | installs for your user (no admin) in `%LocalAppData%\Programs\Fleet`, with a Start menu entry and an uninstaller. Or `winget install JeffersonGoncalves.Fleet` |
+| Windows (portable) | `fleet_windows_amd64.zip` | unzip `fleet.exe` anywhere and run it |
 | macOS (Apple silicon) | `fleet_darwin_arm64.zip` | move `fleet.app` to Applications; the build is not notarized, so the first time right-click it and choose **Open** |
 | Linux | `fleet_linux_amd64.tar.gz` | needs GTK 4 and WebKitGTK 6.0 (`libwebkitgtk-6.0-4` on Debian/Ubuntu) |
 
@@ -36,7 +37,7 @@ The binaries are not code-signed, so Windows SmartScreen may warn on the first r
 
 ### Updates
 
-Fleet checks for a newer release when it starts. On Windows and Linux, **Update to x.y.z** in the sidebar downloads it, checks it against `checksums.txt`, replaces the binary and restarts. On macOS the button opens the release page, since replacing the binary inside the app bundle would break its signature.
+Fleet checks for a newer release when it starts. On Windows and Linux, **Update to x.y.z** in the sidebar downloads it, checks it against `checksums.txt`, replaces the binary and restarts. An installed Fleet also updates its version in "Installed apps", so winget sees it. On macOS the button opens the release page, since replacing the binary inside the app bundle would break its signature.
 
 ## Local data
 
@@ -73,7 +74,7 @@ Linux also needs the GTK and WebKit development packages (`libgtk-4-dev libwebki
 
 Local builds report version `dev` and never update themselves.
 
-Releases: push a tag (`git tag 0.2.0 && git push origin 0.2.0`). The workflow writes the tag into `version.txt`, builds Windows, Linux and macOS, and publishes the release with every archive and `checksums.txt` attached.
+Releases: push a tag (`git tag 0.2.0 && git push origin 0.2.0`). The workflow writes the tag into `version.txt`, builds Windows, Linux and macOS plus the Windows installer (NSIS, `build/windows/nsis/project.nsi`), and publishes the release with every file and `checksums.txt` attached.
 
 ## Development
 

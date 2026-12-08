@@ -25,6 +25,8 @@ type Info struct {
 func latest(ctx context.Context) (*selfupdate.Updater, *selfupdate.Release, bool, error) {
 	u, err := selfupdate.NewUpdater(selfupdate.Config{
 		Validator: &selfupdate.ChecksumValidator{UniqueFilename: "checksums.txt"},
+		// Only the archives: the Windows setup.exe is an installer, not the binary to swap in.
+		Filters: []string{`\.(zip|tar\.gz)$`},
 	})
 	if err != nil {
 		return nil, nil, false, err
@@ -62,5 +64,9 @@ func Apply(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return exe, u.UpdateTo(ctx, rel, exe)
+	if err := u.UpdateTo(ctx, rel, exe); err != nil {
+		return "", err
+	}
+	recordVersion(rel.Version())
+	return exe, nil
 }
