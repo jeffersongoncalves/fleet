@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Fleet
+Comment=Desktop app to manage GitHub repositories: Dependabot PRs, CI status, issues and pull requests
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/fleet.exe %u
+Terminal=false
+Type=Application
+Icon=fleet.exe
+Categories=Utility;
+StartupWMClass=fleet.exe
+
+ 

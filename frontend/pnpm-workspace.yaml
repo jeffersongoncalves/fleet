@@ -1,0 +1,4 @@
+# Refuse package versions published less than 7 days ago (supply-chain safety net).
+minimumReleaseAge: 10080
+allowBuilds:
+  esbuild: true
