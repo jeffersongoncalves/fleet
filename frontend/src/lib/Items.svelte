@@ -81,8 +81,9 @@
   {/if}
   <span class="grow"></span>
   <span class="muted">{rows.length}</span>
+  {#if data.synced[kind]}<span class="muted" title={data.synced[kind]?.toLocaleString()}>synced {ago(data.synced[kind])} ago</span>{/if}
   <button onclick={() => load(kind, true)} disabled={data.loading[kind] || busy}>
-    {data.loading[kind] ? "Loading…" : "Refresh"}
+    {data.loading[kind] ? "Syncing…" : "Refresh"}
   </button>
 </div>
 

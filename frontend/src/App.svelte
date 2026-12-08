@@ -3,7 +3,8 @@
   import Items from "./lib/Items.svelte";
   import Login from "./lib/Login.svelte";
   import Repos from "./lib/Repos.svelte";
-  import { data, Fleet, message } from "./lib/data.svelte";
+  import type { Info } from "../bindings/github.com/jeffersongoncalves/fleet/internal/update/models";
+  import { clear, data, Fleet, message, open } from "./lib/data.svelte";
 
   const pages = {
     deps: "Dependabot",
@@ -18,7 +19,23 @@
   let error = $state("");
   let page = $state<Page>("deps");
 
+  let version = $state("");
+  let update = $state<Info | null>(null);
+  let updating = $state("");
+
   Fleet.Session().then((s) => (session = s)).catch((e) => (error = message(e)));
+  Fleet.Version().then((v) => (version = v));
+  Fleet.CheckUpdate().then((u) => (update = u)).catch(() => {}); // offline: just no notice
+
+  async function install() {
+    if (!update?.canApply) return open(update!.url);
+    updating = "Updating…";
+    try {
+      await Fleet.ApplyUpdate(); // restarts Fleet on success
+    } catch (e) {
+      updating = message(e);
+    }
+  }
 
   const count = (p: Page) =>
     p === "ci" ? data.repos?.filter((r) => !r.archived && !r.fork && (r.ci === "FAILURE" || r.ci === "ERROR")).length
@@ -28,7 +45,7 @@
   async function logout() {
     await Fleet.Logout();
     session = await Fleet.Session();
-    data.repos = data.deps = data.prs = data.issues = null;
+    clear();
   }
 </script>
 
@@ -49,8 +66,14 @@
         </button>
       {/each}
       <div class="grow"></div>
+      {#if update?.available}
+        <button class="update" onclick={install} disabled={updating === "Updating…"} title={update.notes}>
+          {updating || `Update to ${update.latest}`}
+        </button>
+      {/if}
       <div class="muted who">{session.login}</div>
       <button onclick={logout}>Sign out</button>
+      <div class="muted who version">Fleet {version}</div>
     </nav>
     <main>
       {#if page === "repos"}<Repos />
@@ -70,6 +93,8 @@
   .grow { flex: 1; }
   .who { padding: 0 10px 4px; }
   .count { color: var(--muted); font-size: 11px; }
+  .update { color: var(--accent); white-space: normal; }
+  .version { font-size: 11px; padding-top: 6px; }
   main { overflow: auto; padding: 16px 20px; }
   .center { text-align: center; margin-top: 30vh; }
 </style>

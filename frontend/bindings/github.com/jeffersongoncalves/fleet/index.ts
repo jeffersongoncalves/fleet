@@ -7,5 +7,6 @@ export {
 };
 
 export type {
-    Session
+    Session,
+    Snapshot
 } from "./models.js";

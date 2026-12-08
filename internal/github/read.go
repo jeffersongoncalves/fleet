@@ -82,8 +82,10 @@ const reposQuery = `query($after: String) {
   }
 }`
 
-// Repos lists every repository the viewer owns, collaborates on or reaches through an org.
-func (c *Client) Repos(ctx context.Context) ([]Repo, error) {
+// Repos lists every repository the viewer owns, collaborates on or reaches through an org,
+// most recently pushed first. A non-zero since stops after the page that reaches repositories
+// pushed before it: an incremental sync.
+func (c *Client) Repos(ctx context.Context, since time.Time) ([]Repo, error) {
 	var out []Repo
 	var after any
 	for {
@@ -142,7 +144,7 @@ func (c *Client) Repos(ctx context.Context) ([]Repo, error) {
 			out = append(out, r)
 		}
 		page := res.Viewer.Repositories.PageInfo
-		if !page.HasNextPage {
+		if !page.HasNextPage || (!since.IsZero() && len(out) > 0 && out[len(out)-1].PushedAt.Before(since)) {
 			return out, nil
 		}
 		after = page.EndCursor

@@ -4,7 +4,7 @@
 
 A desktop app to look after many GitHub repositories at once: merge Dependabot updates in bulk, see which repositories have failing CI, and work through open pull requests and issues without opening a hundred tabs.
 
-Built with Go and [Wails v3](https://v3.wails.io/), with a Svelte UI. It talks to the GitHub API directly from your machine: no server, no telemetry.
+Built with Go and [Wails v3](https://v3.wails.io/), with a Svelte UI. It talks to the GitHub API directly from your machine and keeps what it synced in a local SQLite database: no server, no telemetry.
 
 ## What it does
 
@@ -24,7 +24,25 @@ Before each merge Fleet re-reads the pull request on GitHub and merges only when
 
 ## Install
 
-No prebuilt binaries yet: [build it from source](#build-from-source).
+Download the archive for your system from [Releases](https://github.com/jeffersongoncalves/fleet/releases):
+
+| System | File | |
+|--------|------|--|
+| Windows | `fleet_windows_amd64.zip` | unzip `fleet.exe` anywhere and run it |
+| macOS (Apple silicon) | `fleet_darwin_arm64.zip` | move `fleet.app` to Applications; the build is not notarized, so the first time right-click it and choose **Open** |
+| Linux | `fleet_linux_amd64.tar.gz` | needs GTK 3 and WebKitGTK 4.1 (`libwebkit2gtk-4.1-0`) |
+
+The binaries are not code-signed, so Windows SmartScreen may warn on the first run. `checksums.txt` in each release has the SHA-256 of every archive.
+
+### Updates
+
+Fleet checks for a newer release when it starts. On Windows and Linux, **Update to x.y.z** in the sidebar downloads it, checks it against `checksums.txt`, replaces the binary and restarts. On macOS the button opens the release page, since replacing the binary inside the app bundle would break its signature.
+
+## Local data
+
+Lists are kept in a SQLite database in your cache folder (`%LocalAppData%\Fleet\fleet.db`, `~/Library/Caches/Fleet/fleet.db`, `~/.cache/Fleet/fleet.db`), per GitHub account. A page shows the last sync at once and syncs again in the background when it is more than 5 minutes old; **Refresh** syncs now.
+
+Repositories sync incrementally: only those pushed since the last sync are fetched, and every 6 hours the whole list is fetched again, which also drops deleted repositories and refreshes stars and counts of repositories nobody pushed to. Dependabot, pull request and issue lists are fetched whole each time. Deleting `fleet.db` is safe: the next sync rebuilds it.
 
 ## Sign in
 
@@ -53,6 +71,10 @@ wails3 dev     # hot reload
 
 Linux also needs the GTK and WebKit development packages (`libgtk-3-dev libwebkit2gtk-4.1-dev` on Debian/Ubuntu).
 
+Local builds report version `dev` and never update themselves.
+
+Releases: push a tag (`git tag 0.2.0 && git push origin 0.2.0`). The workflow writes the tag into `version.txt`, builds Windows, Linux and macOS, and publishes the release with every archive and `checksums.txt` attached.
+
 ## Development
 
 ```bash
@@ -64,6 +86,8 @@ wails3 generate bindings -clean=true -ts            # after changing Fleet's met
 - `fleet.go`: the service the UI calls.
 - `internal/github`: GraphQL reads (repositories, searches), the guarded merge, comments, update classification.
 - `internal/auth`: device flow and credential storage.
+- `internal/store`: the SQLite store of synced lists.
+- `internal/update`: release check and self-update.
 - `frontend/src`: the Svelte UI.
 
 ## License

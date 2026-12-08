@@ -14,27 +14,52 @@ const loaders: Record<Kind, () => Promise<any[] | null>> = {
   issues: Fleet.Issues,
 };
 
-// One list per page, loaded on first visit and on Refresh; the backend keeps no cache.
+// A list older than this is synced again when its page opens.
+const staleAfter = 5 * 60 * 1000;
+
+// One list per page. On first visit the last sync comes from the local store at once,
+// then the list syncs with GitHub in the background when stale; Refresh always syncs.
 export const data = $state({
   repos: null as Repo[] | null,
   deps: null as Item[] | null,
   prs: null as Item[] | null,
   issues: null as Item[] | null,
+  synced: {} as Partial<Record<Kind, Date | null>>,
   loading: {} as Partial<Record<Kind, boolean>>,
   error: {} as Partial<Record<Kind, string>>,
 });
 
 export async function load(kind: Kind, force = false) {
-  if (data.loading[kind] || (data[kind] && !force)) return;
-  data.loading[kind] = true;
+  if (data.loading[kind]) return;
   data.error[kind] = "";
+  if (data[kind] === null) {
+    try {
+      const snap = await Fleet.Cached(kind);
+      if (snap.syncedAt) {
+        data[kind] = ((kind === "repos" ? snap.repos : snap.items) ?? []) as any; // Go nil slices arrive as null
+        data.synced[kind] = new Date(snap.syncedAt);
+      }
+    } catch (e) {
+      data.error[kind] = message(e);
+    }
+  }
+  const synced = data.synced[kind];
+  if (!force && synced && Date.now() - synced.getTime() < staleAfter) return;
+  data.loading[kind] = true;
   try {
-    data[kind] = ((await loaders[kind]()) ?? []) as any; // Go nil slices arrive as null
+    data[kind] = ((await loaders[kind]()) ?? []) as any;
+    data.synced[kind] = new Date();
+    data.error[kind] = "";
   } catch (e) {
     data.error[kind] = message(e);
   } finally {
     data.loading[kind] = false;
   }
+}
+
+export function clear() {
+  data.repos = data.deps = data.prs = data.issues = null;
+  data.synced = {};
 }
 
 export function message(e: unknown): string {

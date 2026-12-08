@@ -43,8 +43,9 @@
   <label><input type="checkbox" bind:checked={forks} /> forks</label>
   <span class="grow"></span>
   <span class="muted">{rows.length} of {data.repos?.length ?? 0}</span>
+  {#if data.synced.repos}<span class="muted" title={data.synced.repos.toLocaleString()}>synced {ago(data.synced.repos)} ago</span>{/if}
   <button onclick={() => load("repos", true)} disabled={data.loading.repos}>
-    {data.loading.repos ? "Loading…" : "Refresh"}
+    {data.loading.repos ? "Syncing…" : "Refresh"}
   </button>
 </div>
 
