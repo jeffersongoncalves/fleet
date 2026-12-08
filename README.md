@@ -1,3 +1,5 @@
+![Fleet](banners/fleet.png)
+
 # Fleet
 
 A desktop app to look after many GitHub repositories at once: merge Dependabot updates in bulk, see which repositories have failing CI, and work through open pull requests and issues without opening a hundred tabs.
