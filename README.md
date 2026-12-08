@@ -30,7 +30,7 @@ Download the archive for your system from [Releases](https://github.com/jefferso
 |--------|------|--|
 | Windows | `fleet_windows_amd64.zip` | unzip `fleet.exe` anywhere and run it |
 | macOS (Apple silicon) | `fleet_darwin_arm64.zip` | move `fleet.app` to Applications; the build is not notarized, so the first time right-click it and choose **Open** |
-| Linux | `fleet_linux_amd64.tar.gz` | needs GTK 3 and WebKitGTK 4.1 (`libwebkit2gtk-4.1-0`) |
+| Linux | `fleet_linux_amd64.tar.gz` | needs GTK 4 and WebKitGTK 6.0 (`libwebkitgtk-6.0-4` on Debian/Ubuntu) |
 
 The binaries are not code-signed, so Windows SmartScreen may warn on the first run. `checksums.txt` in each release has the SHA-256 of every archive.
 
@@ -69,7 +69,7 @@ wails3 build   # binary in bin/
 wails3 dev     # hot reload
 ```
 
-Linux also needs the GTK and WebKit development packages (`libgtk-3-dev libwebkit2gtk-4.1-dev` on Debian/Ubuntu).
+Linux also needs the GTK and WebKit development packages (`libgtk-4-dev libwebkitgtk-6.0-dev` on Debian/Ubuntu).
 
 Local builds report version `dev` and never update themselves.
 
