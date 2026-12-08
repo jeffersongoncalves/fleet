@@ -4,7 +4,7 @@
   import Login from "./lib/Login.svelte";
   import Repos from "./lib/Repos.svelte";
   import type { Info } from "../bindings/github.com/jeffersongoncalves/fleet/internal/update/models";
-  import { clear, data, Fleet, message, open } from "./lib/data.svelte";
+  import { clear, data, Fleet, message } from "./lib/data.svelte";
 
   const pages = {
     deps: "Dependabot",
@@ -28,7 +28,6 @@
   Fleet.CheckUpdate().then((u) => (update = u)).catch(() => {}); // offline: just no notice
 
   async function install() {
-    if (!update?.canApply) return open(update!.url);
     updating = "Updating…";
     try {
       await Fleet.ApplyUpdate(); // restarts Fleet on success

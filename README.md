@@ -30,14 +30,17 @@ Download the archive for your system from [Releases](https://github.com/jefferso
 |--------|------|--|
 | Windows | `fleet_setup.exe` | installs for your user (no admin) in `%LocalAppData%\Programs\Fleet`, with a Start menu entry and an uninstaller. Or `winget install JeffersonGoncalves.Fleet` |
 | Windows (portable) | `fleet_windows_amd64.zip` | unzip `fleet.exe` anywhere and run it |
-| macOS (Apple silicon) | `fleet_darwin_arm64.zip` | move `fleet.app` to Applications; the build is not notarized, so the first time right-click it and choose **Open** |
-| Linux | `fleet_linux_amd64.tar.gz` | needs GTK 4 and WebKitGTK 6.0 (`libwebkitgtk-6.0-4` on Debian/Ubuntu) |
+| macOS (Apple silicon) | `fleet_darwin_arm64.dmg` | open it and drag `fleet.app` to Applications; the build is not notarized, so the first time right-click it and choose **Open** |
+| macOS (Apple silicon, zip) | `fleet_darwin_arm64.zip` | the same `fleet.app`, zipped |
+| Debian / Ubuntu | `fleet_linux_amd64.deb` | `sudo apt install ./fleet_linux_amd64.deb`; pulls in GTK 4 and WebKitGTK 6.0 (Ubuntu 24.04+, Debian 13+) |
+| Linux (AppImage) | `fleet_linux_amd64.AppImage` | `chmod +x` it and run it; GTK and WebKit are bundled |
+| Linux (portable) | `fleet_linux_amd64.tar.gz` | the bare binary; needs GTK 4 and WebKitGTK 6.0 (`libwebkitgtk-6.0-4` on Debian/Ubuntu) |
 
-The binaries are not code-signed, so Windows SmartScreen may warn on the first run. `checksums.txt` in each release has the SHA-256 of every archive.
+The binaries are not code-signed, so Windows SmartScreen may warn on the first run. `checksums.txt` in each release has the SHA-256 of every file.
 
 ### Updates
 
-Fleet checks for a newer release when it starts. On Windows and Linux, **Update to x.y.z** in the sidebar downloads it, checks it against `checksums.txt`, replaces the binary and restarts. An installed Fleet also updates its version in "Installed apps", so winget sees it. On macOS the button opens the release page, since replacing the binary inside the app bundle would break its signature.
+Fleet checks for a newer release when it starts. **Update to x.y.z** in the sidebar downloads it, checks it against `checksums.txt`, installs it and restarts. On Windows and Linux it replaces the binary; an installed Fleet also updates its version in "Installed apps", so winget sees it. On macOS it replaces the whole `fleet.app` bundle (swapping only the binary inside would break the bundle's signature). Since the build is not notarized, macOS may show the first-run warning again after an update: right-click `fleet.app` and choose **Open** once more. The in-place update can't replace a Fleet installed from the `.deb` (it lives in `/usr/local/bin`, owned by root) or an AppImage (read-only): install the new `.deb` or download the new AppImage instead.
 
 ## Local data
 
@@ -74,7 +77,7 @@ Linux also needs the GTK and WebKit development packages (`libgtk-4-dev libwebki
 
 Local builds report version `dev` and never update themselves.
 
-Releases: push a tag (`git tag 0.2.0 && git push origin 0.2.0`). The workflow writes the tag into `version.txt`, builds Windows, Linux and macOS plus the Windows installer (NSIS, `build/windows/nsis/project.nsi`), and publishes the release with every file and `checksums.txt` attached.
+Releases: push a tag (`git tag 0.2.0 && git push origin 0.2.0`). The workflow writes the tag into `version.txt`, builds Windows, Linux and macOS plus the installers (Windows NSIS from `build/windows/nsis/project.nsi`, Linux `.deb` from `build/linux/nfpm/nfpm.yaml` and AppImage, macOS `.dmg`), and publishes the release with every file and `checksums.txt` attached.
 
 ## Development
 

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"os/exec"
 	"strings"
 	"sync"
 	"time"
@@ -272,13 +271,13 @@ func (f *Fleet) CheckUpdate(ctx context.Context) (update.Info, error) {
 	return update.Check(ctx, version)
 }
 
-// ApplyUpdate installs the latest release over the running binary and restarts Fleet.
+// ApplyUpdate installs the latest release over the running copy and restarts Fleet.
 func (f *Fleet) ApplyUpdate(ctx context.Context) error {
-	exe, err := update.Apply(ctx)
+	restart, err := update.Apply(ctx)
 	if err != nil {
 		return err
 	}
-	if err := exec.Command(exe).Start(); err != nil {
+	if err := restart.Start(); err != nil {
 		return fmt.Errorf("updated; restart Fleet to use the new version (%w)", err)
 	}
 	application.Get().Quit()

@@ -10,10 +10,4 @@ export interface Info {
     "latest": string;
     "url": string;
     "notes": string;
-
-    /**
-     * CanApply is false on macOS: replacing the binary inside a signed .app bundle breaks
-     * its signature, so the UI links to the release instead.
-     */
-    "canApply": boolean;
 }

@@ -72,9 +72,33 @@ jobs:
         if: runner.os == 'Linux'
         run: wails3 build && tar -czf "${{ matrix.asset }}" -C bin fleet
 
+      # .deb (nfpm, build/linux/nfpm/nfpm.yaml) and AppImage, from the binary built above.
+      - name: Installers (Linux)
+        if: runner.os == 'Linux'
+        env:
+          GOARCH: amd64
+          GIT_COMMITTER_NAME: Jefferson Simão Gonçalves
+          GIT_COMMITTER_EMAIL: gerson.simao.92@gmail.com
+        run: |
+          wails3 task linux:generate:deb
+          mv bin/fleet.deb fleet_linux_amd64.deb
+          cp build/appicon.png bin/fleet.png
+          mkdir appimage
+          wails3 generate appimage -binary bin/fleet -icon bin/fleet.png -desktopfile build/linux/fleet.desktop -outputdir appimage -builddir "$RUNNER_TEMP/appimage"
+          mv appimage/*.AppImage fleet_linux_amd64.AppImage
+
       - name: Build (macOS)
         if: runner.os == 'macOS'
         run: wails3 package && ditto -c -k --keepParent bin/fleet.app "${{ matrix.asset }}"
+
+      # Drag-to-Applications disk image.
+      - name: Installer (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir dmg
+          ditto bin/fleet.app dmg/fleet.app
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname Fleet -srcfolder dmg -ov -format UDZO fleet_darwin_arm64.dmg
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
