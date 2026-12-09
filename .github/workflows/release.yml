@@ -77,8 +77,6 @@ jobs:
         if: runner.os == 'Linux'
         env:
           GOARCH: amd64
-          GIT_COMMITTER_NAME: Jefferson Simão Gonçalves
-          GIT_COMMITTER_EMAIL: gerson.simao.92@gmail.com
         run: |
           wails3 task linux:generate:deb
           mv bin/fleet.deb fleet_linux_amd64.deb
