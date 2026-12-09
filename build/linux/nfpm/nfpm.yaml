@@ -9,10 +9,10 @@ platform: "linux"
 version: "0.0.1"
 section: "default"
 priority: "extra"
-maintainer: ${GIT_COMMITTER_NAME} <${GIT_COMMITTER_EMAIL}>
+maintainer: "Jefferson Gonçalves <411493+jeffersongoncalves@users.noreply.github.com>"
 description: "Manage your GitHub repositories: Dependabot PRs, CI, issues and pull requests"
 vendor: "Jefferson Gonçalves"
-homepage: "https://wails.io"
+homepage: "https://github.com/jeffersongoncalves/fleet"
 license: "MIT"
 release: "1"
 
