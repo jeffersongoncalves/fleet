@@ -4,7 +4,9 @@ package update
 
 import (
 	"context"
+	"fmt"
 	"os/exec"
+	"runtime"
 
 	"github.com/creativeprojects/go-selfupdate"
 )
@@ -20,6 +22,14 @@ type Info struct {
 	Notes     string `json:"notes"`
 }
 
+// assetFilter matches this platform's archive (fleet_windows_amd64.zip). Filters replace
+// go-selfupdate's own OS/arch matching, so the filter must name both: a bare `\.zip$` picked the
+// first zip of the release, fleet_darwin_arm64.zip, on every platform (0.1.3 installed a Mach-O
+// binary as fleet.exe). setup.exe, .deb, .AppImage and .dmg are installers, not what gets swapped in.
+func assetFilter(goos, goarch string) string {
+	return fmt.Sprintf(`_%s_%s\.(zip|tar\.gz)$`, goos, goarch)
+}
+
 func latest(ctx context.Context) (*selfupdate.Updater, selfupdate.Source, *selfupdate.Release, bool, error) {
 	src, err := selfupdate.NewGitHubSource(selfupdate.GitHubConfig{})
 	if err != nil {
@@ -28,8 +38,7 @@ func latest(ctx context.Context) (*selfupdate.Updater, selfupdate.Source, *selfu
 	u, err := selfupdate.NewUpdater(selfupdate.Config{
 		Source:    src,
 		Validator: &selfupdate.ChecksumValidator{UniqueFilename: "checksums.txt"},
-		// Only the archives: setup.exe, .deb, .AppImage and .dmg are installers, not what gets swapped in.
-		Filters: []string{`\.(zip|tar\.gz)$`},
+		Filters:   []string{assetFilter(runtime.GOOS, runtime.GOARCH)},
 	})
 	if err != nil {
 		return nil, nil, nil, false, err
