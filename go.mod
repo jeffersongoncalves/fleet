@@ -3,7 +3,7 @@ module github.com/jeffersongoncalves/fleet
 go 1.26.0
 
 require (
-	github.com/creativeprojects/go-selfupdate v1.7.1
+	github.com/creativeprojects/go-selfupdate v1.7.2
 	github.com/wailsapp/wails/v3 v3.1.0
 	github.com/zalando/go-keyring v0.2.9
 	golang.org/x/sys v0.51.0
