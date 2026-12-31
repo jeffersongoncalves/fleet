@@ -115,7 +115,7 @@
           {#if i.draft}<span class="muted">· draft</span>{/if}
           {#if kind !== "deps" && i.author}<span class="muted">· {i.author}</span>{/if}
           {#each i.labels ?? [] as l}<span class="label">{l}</span>{/each}
-          {#if result[key(i)]}<div class:error={!["…", "merged", "commented", "closed"].includes(result[key(i)])} class="muted">{result[key(i)]}</div>{/if}
+          {#if result[key(i)]}<div class={["muted", { error: !["…", "merged", "commented", "closed"].includes(result[key(i)]) }]}>{result[key(i)]}</div>{/if}
           {#if commenting === key(i)}
             <form class="bar" onsubmit={(e) => { e.preventDefault(); comment(i); }}>
               <input class="grow" placeholder="Comment" bind:value={draft} />

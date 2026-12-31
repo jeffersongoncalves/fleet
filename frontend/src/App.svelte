@@ -59,7 +59,7 @@
     <nav>
       <div class="brand">Fleet</div>
       {#each Object.entries(pages) as [id, label]}
-        <button class:active={page === id} onclick={() => (page = id as Page)}>
+        <button class={{ active: page === id }} onclick={() => (page = id as Page)}>
           {label}
           {#if count(id as Page) != null}<span class="count">{count(id as Page)}</span>{/if}
         </button>
