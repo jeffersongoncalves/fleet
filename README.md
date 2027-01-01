@@ -48,6 +48,8 @@ Lists are kept in a SQLite database in your cache folder (`%LocalAppData%\Fleet\
 
 Repositories sync incrementally: only those pushed since the last sync are fetched, and every 6 hours the whole list is fetched again, which also drops deleted repositories and refreshes stars and counts of repositories nobody pushed to. Dependabot, pull request and issue lists are fetched whole each time. Deleting `fleet.db` is safe: the next sync rebuilds it.
 
+See the [privacy policy](PRIVACY.md) for everything Fleet stores and sends, and how to delete it.
+
 ## Sign in
 
 Fleet signs in with GitHub's device flow: click **Sign in with GitHub**, enter the code shown in the page that opens, approve. The token is stored in your system's credential store (Windows Credential Manager, macOS Keychain, Secret Service on Linux) and never written to disk by Fleet.
